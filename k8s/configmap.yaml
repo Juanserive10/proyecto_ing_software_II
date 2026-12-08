@@ -1,0 +1,23 @@
+# Configuración no sensible compartida por los componentes del sistema.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: andina-config
+  namespace: andina-inventory
+data:
+  # URLs internas (DNS de los Services ClusterIP) a las que enruta el API Gateway
+  USUARIOS_SERVICE_URL: "http://usuarios-service:5001"
+  CATALOGO_SERVICE_URL: "http://catalogo-service:5002"
+  INVENTARIO_SERVICE_URL: "http://inventario-service:5003"
+  ABASTECIMIENTO_SERVICE_URL: "http://abastecimiento-service:5004"
+  VENTAS_SERVICE_URL: "http://ventas-service:5005"
+  REPORTES_SERVICE_URL: "http://reportes-service:5006"
+  # API Gateway (Laravel)
+  APP_ENV: "production"
+  APP_DEBUG: "false"
+  LOG_CHANNEL: "stderr"
+  JWT_VERIFY_MODE: "local"
+  JWT_VERIFY_URL: "http://usuarios-service:5001/auth/verify"
+  # El frontend y el Gateway se sirven por el mismo Ingress (mismo origen).
+  CORS_ALLOWED_ORIGINS: "http://andina.local"
+  JWT_EXP_HOURS: "12"
