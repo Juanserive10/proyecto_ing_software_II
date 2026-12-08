@@ -38,6 +38,9 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
     "DATABASE_URL", "sqlite:///catalogo.db"
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+# Verifica cada conexión antes de usarla y la renueva periódicamente: si MySQL se
+# reinicia (p. ej. un pod recreado en Kubernetes) no se reutilizan conexiones muertas.
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 280}
 app.config["SWAGGER"] = {
     "title": "Distribuidora Andina - Catálogo API",
     "uiversion": 3,

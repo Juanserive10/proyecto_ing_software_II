@@ -24,6 +24,9 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
     "DATABASE_URL", "sqlite:///usuarios.db"
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+# Verifica cada conexión antes de usarla y la renueva periódicamente: si MySQL se
+# reinicia (p. ej. un pod recreado en Kubernetes) no se reutilizan conexiones muertas.
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 280}
 app.config["JWT_SECRET"] = os.getenv("JWT_SECRET", "andina-jwt-super-secret-2026")
 app.config["JWT_EXP_HOURS"] = int(os.getenv("JWT_EXP_HOURS", "12"))
 app.config["SWAGGER"] = {
