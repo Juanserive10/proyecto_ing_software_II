@@ -1,0 +1,107 @@
+[2026-12-08 15:40:11,120] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.main: Starting Locust 2.37.10
+[2026-12-08 15:40:11,121] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Shape test starting.
+[2026-12-08 15:40:11,121] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Shape worker starting
+[2026-12-08 15:40:11,121] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Shape test updating to 20 users at 5.00 spawn rate
+[2026-12-08 15:40:11,122] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Ramping to 20 users at a rate of 5.00 per second
+[2026-12-08 15:40:14,129] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: All users spawned: {"UsuariosCatalogoUser": 20} (20 total users)
+[2026-12-08 15:40:31,170] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Shape test updating to 250 users at 100.00 spawn rate
+[2026-12-08 15:40:31,171] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Ramping to 250 users at a rate of 100.00 per second
+[2026-12-08 15:40:33,181] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: All users spawned: {"UsuariosCatalogoUser": 250} (250 total users)
+[2026-12-08 15:40:56,263] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Shape test updating to 20 users at 100.00 spawn rate
+[2026-12-08 15:40:56,263] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Ramping to 20 users at a rate of 100.00 per second
+[2026-12-08 15:40:58,278] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: All users spawned: {"UsuariosCatalogoUser": 20} (20 total users)
+[2026-12-08 15:41:26,399] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Shape test stopping
+[2026-12-08 15:41:26,449] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-08 15:41:26,556] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.main: writing html report to file: resultados_cristian_k8s/antes/spike.html
+[2026-12-08 15:41:26,560] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.main: Shutting down (exit code 1)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     PC01 POST /usuarios/auth/login                                                    53   27(50.94%) |    231       2    6226      6 |    0.70        0.36
+POST     PC02 POST /usuarios/auth/login (inválido -> 401)                                  29   18(62.07%) |   1277       1   22897      5 |    0.39        0.24
+POST     PC03 POST /usuarios/auth/register                                                 14   10(71.43%) |     79       2     423      4 |    0.19        0.13
+POST     PC04 POST /usuarios/auth/verify                                                   60   48(80.00%) |    732       2   22545      5 |    0.80        0.64
+GET      PC05 GET /usuarios/users                                                          57   47(82.46%) |    302       2   16594      4 |    0.76        0.62
+GET      PC06 GET /usuarios/auth/me                                                        47   40(85.11%) |      8       1      27      4 |    0.62        0.53
+GET      PC07 GET /usuarios/roles                                                          29   23(79.31%) |     10       2      27      7 |    0.39        0.31
+GET      PC08 GET /usuarios/users sin JWT (-> 401)                                         26   14(53.85%) |    638       2   16434      5 |    0.35        0.19
+GET      PC09 GET /catalogo/products                                                       81   65(80.25%) |     14       2     382      4 |    1.08        0.86
+GET      PC10 GET /catalogo/products?q=                                                    84   68(80.95%) |    870       1   23038      5 |    1.12        0.90
+GET      PC11 GET /catalogo/products?id_categoria=                                         51   42(82.35%) |     10       1      52      8 |    0.68        0.56
+GET      PC12 GET /catalogo/products?q=&id_categoria=&activo=                              38   29(76.32%) |    444       2   16504      6 |    0.51        0.39
+GET      PC13 GET /catalogo/categories                                                     55   44(80.00%) |    736       2   23261      6 |    0.73        0.58
+GET      PC14 GET /catalogo/products/{id}                                                  51   45(88.24%) |    661       1   16749      5 |    0.68        0.60
+GET      PC15 Flujo POS categorías->filtro->detalle                                        42   32(76.19%) |    752       2   16711      9 |    0.56        0.43
+GET      SETUP carga ids catálogo                                                          83   71(85.54%) |   3453       1   32531      5 |    1.10        0.94
+POST     SETUP login inicial                                                              137   26(18.98%) |  12814       3   43165  12000 |    1.82        0.35
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                       937  649(69.26%) |   2528       1   43165      8 |   12.45        8.63
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     PC01 POST /usuarios/auth/login                                                          6    190    230    230    260    360    450   6200   6200   6200   6200     53
+POST     PC02 POST /usuarios/auth/login (inválido -> 401)                                        5    180    190    200    380  12000  23000  23000  23000  23000  23000     29
+POST     PC03 POST /usuarios/auth/register                                                       4      8    180    220    240    420    420    420    420    420    420     14
+POST     PC04 POST /usuarios/auth/verify                                                         7     18     19     21     24     68  21000  23000  23000  23000  23000     60
+GET      PC05 GET /usuarios/users                                                                4     10     11     14     37     42     68  17000  17000  17000  17000     57
+GET      PC06 GET /usuarios/auth/me                                                              4      9     12     13     22     25     27     27     27     27     27     47
+GET      PC07 GET /usuarios/roles                                                                7     12     14     19     24     25     27     27     27     27     27     29
+GET      PC08 GET /usuarios/users sin JWT (-> 401)                                               6      9     10     11     12     13  16000  16000  16000  16000  16000     26
+GET      PC09 GET /catalogo/products                                                             4      9     11     13     31     32     55    380    380    380    380     81
+GET      PC10 GET /catalogo/products?q=                                                          5     10     11     14     27     35  16000  23000  23000  23000  23000     84
+GET      PC11 GET /catalogo/products?id_categoria=                                               8     10     12     12     24     26     28     53     53     53     53     51
+GET      PC12 GET /catalogo/products?q=&id_categoria=&activo=                                    8     12     12     20     27     31  17000  17000  17000  17000  17000     38
+GET      PC13 GET /catalogo/categories                                                           6     11     18     20     23     32  17000  23000  23000  23000  23000     55
+GET      PC14 GET /catalogo/products/{id}                                                        5     11     11     12     22     26  17000  17000  17000  17000  17000     51
+GET      PC15 Flujo POS categorías->filtro->detalle                                              9     12     20     21     26     27  17000  17000  17000  17000  17000     42
+GET      SETUP carga ids catálogo                                                                5      7      8     10  21000  24000  32000  33000  33000  33000  33000     83
+POST     SETUP login inicial                                                                 12000  17000  20000  21000  24000  34000  39000  41000  43000  43000  43000    137
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                              8     14     25     68  13000  21000  24000  32000  43000  43000  43000    937
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+26                 POST SETUP login inicial: login inicial falló: 503                                                  
+69                 GET SETUP carga ids catálogo: HTTPError('503 Server Error: Service Temporarily Unavailable for url: SETUP carga ids catálogo')
+38                 GET PC10 GET /catalogo/products?q=: esperado 200, recibido 503                                      
+28                 GET PC05 GET /usuarios/users: esperado 200, recibido 503                                            
+29                 GET PC13 GET /catalogo/categories: esperado 200, recibido 503                                       
+26                 GET PC14 GET /catalogo/products/{id}: esperado 200, recibido 503                                    
+13                 GET PC07 GET /usuarios/roles: esperado 200, recibido 503                                            
+20                 GET PC11 GET /catalogo/products?id_categoria=: esperado 200, recibido 503                           
+24                 GET PC06 GET /usuarios/auth/me: esperado 200, recibido 503                                          
+10                 POST PC03 POST /usuarios/auth/register: esperado 201, recibido 503                                  
+23                 POST PC04 POST /usuarios/auth/verify: esperado 200, recibido 503                                    
+42                 GET PC09 GET /catalogo/products: esperado 200, recibido 503                                         
+22                 POST PC01 POST /usuarios/auth/login: esperado 200, recibido 503                                     
+14                 GET PC15 Flujo POS categorías->filtro->detalle: esperado 200, recibido 503                          
+16                 POST PC02 POST /usuarios/auth/login (inválido -> 401): esperado 401, recibido 503                   
+13                 GET PC12 GET /catalogo/products?q=&id_categoria=&activo=: esperado 200, recibido 503                
+13                 GET PC06 GET /usuarios/auth/me: esperado 200, recibido 401                                          
+15                 GET PC09 GET /catalogo/products: esperado 200, recibido 401                                         
+15                 GET PC13 GET /catalogo/categories: esperado 200, recibido 401                                       
+17                 GET PC11 GET /catalogo/products?id_categoria=: esperado 200, recibido 401                           
+17                 POST PC04 POST /usuarios/auth/verify: esperado 200, recibido 401                                    
+15                 GET PC05 GET /usuarios/users: esperado 200, recibido 401                                            
+15                 GET PC15 Flujo POS categorías->filtro->detalle: esperado 200, recibido 401                          
+16                 GET PC14 GET /catalogo/products/{id}: esperado 200, recibido 401                                    
+8                  GET PC07 GET /usuarios/roles: esperado 200, recibido 401                                            
+23                 GET PC10 GET /catalogo/products?q=: esperado 200, recibido 401                                      
+10                 GET PC12 GET /catalogo/products?q=&id_categoria=&activo=: esperado 200, recibido 401                
+14                 GET PC08 GET /usuarios/users sin JWT (-> 401): esperado 401, recibido 503                           
+3                  GET PC14 GET /catalogo/products/{id}: esperado 200, recibido 502                                    
+5                  POST PC01 POST /usuarios/auth/login: esperado 200, recibido 502                                     
+2                  GET PC07 GET /usuarios/roles: esperado 200, recibido 502                                            
+3                  GET PC06 GET /usuarios/auth/me: esperado 200, recibido 502                                          
+6                  GET PC12 GET /catalogo/products?q=&id_categoria=&activo=: esperado 200, recibido 502                
+4                  GET PC05 GET /usuarios/users: esperado 200, recibido 502                                            
+5                  GET PC11 GET /catalogo/products?id_categoria=: esperado 200, recibido 502                           
+8                  GET PC09 GET /catalogo/products: esperado 200, recibido 502                                         
+8                  POST PC04 POST /usuarios/auth/verify: esperado 200, recibido 502                                    
+7                  GET PC10 GET /catalogo/products?q=: esperado 200, recibido 502                                      
+3                  GET PC15 Flujo POS categorías->filtro->detalle: esperado 200, recibido 502                          
+2                  GET SETUP carga ids catálogo: HTTPError('502 Server Error: Bad Gateway for url: SETUP carga ids catálogo')
+2                  POST PC02 POST /usuarios/auth/login (inválido -> 401): esperado 401, recibido 502                   
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+

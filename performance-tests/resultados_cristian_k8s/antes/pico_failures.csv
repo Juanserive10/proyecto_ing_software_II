@@ -1,0 +1,8 @@
+Method,Name,Error,Occurrences
+GET,PC07 GET /usuarios/roles,"CatchResponseError('esperado 200, recibido 503')",13
+GET,PC05 GET /usuarios/users,"CatchResponseError('esperado 200, recibido 503')",39
+POST,PC01 POST /usuarios/auth/login,"CatchResponseError('esperado 200, recibido 503')",25
+GET,PC06 GET /usuarios/auth/me,"CatchResponseError('esperado 200, recibido 503')",21
+POST,PC02 POST /usuarios/auth/login (inválido -> 401),"CatchResponseError('esperado 401, recibido 503')",16
+POST,PC04 POST /usuarios/auth/verify,"CatchResponseError('esperado 200, recibido 503')",39
+POST,PC03 POST /usuarios/auth/register,"CatchResponseError('esperado 201, recibido 503')",15

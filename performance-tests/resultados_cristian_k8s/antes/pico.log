@@ -1,0 +1,67 @@
+[2026-12-08 15:37:07,634] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.main: Starting Locust 2.37.10
+[2026-12-08 15:37:07,634] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Shape test starting.
+[2026-12-08 15:37:07,635] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Shape worker starting
+[2026-12-08 15:37:07,635] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Shape test updating to 100 users at 15.00 spawn rate
+[2026-12-08 15:37:07,635] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Ramping to 100 users at a rate of 15.00 per second
+[2026-12-08 15:37:13,649] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: All users spawned: {"UsuariosCatalogoUser": 100} (100 total users)
+[2026-12-08 15:38:07,863] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.runners: Shape test stopping
+[2026-12-08 15:38:07,930] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-08 15:38:08,025] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.main: writing html report to file: resultados_cristian_k8s/antes/pico.html
+[2026-12-08 15:38:08,028] alex-Vivobook-ASUSLaptop-X1605VA-X1605VA/INFO/locust.main: Shutting down (exit code 1)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     PC01 POST /usuarios/auth/login                                                    62   25(40.32%) |   4786    1538   16739   3900 |    1.03        0.41
+POST     PC02 POST /usuarios/auth/login (inválido -> 401)                                  41   16(39.02%) |   5087    1011   14601   4200 |    0.68        0.27
+POST     PC03 POST /usuarios/auth/register                                                 23   15(65.22%) |   4242     926    8831   4000 |    0.38        0.25
+POST     PC04 POST /usuarios/auth/verify                                                   83   39(46.99%) |   4498     793    8884   4000 |    1.38        0.65
+GET      PC05 GET /usuarios/users                                                          86   39(45.35%) |   4508    1089   12785   3600 |    1.43        0.65
+GET      PC06 GET /usuarios/auth/me                                                        61   21(34.43%) |   4104     591    8937   3300 |    1.01        0.35
+GET      PC07 GET /usuarios/roles                                                          36   13(36.11%) |   4379    1031   12566   3500 |    0.60        0.22
+GET      PC08 GET /usuarios/users sin JWT (-> 401)                                         53     0(0.00%) |   1482      10    4019   1000 |    0.88        0.00
+GET      PC09 GET /catalogo/products                                                       99     0(0.00%) |   1673     173    6280   1300 |    1.64        0.00
+GET      PC10 GET /catalogo/products?q=                                                   114     0(0.00%) |   1634      19    9010   1000 |    1.89        0.00
+GET      PC11 GET /catalogo/products?id_categoria=                                         94     0(0.00%) |   1654      59   10272   1100 |    1.56        0.00
+GET      PC12 GET /catalogo/products?q=&id_categoria=&activo=                              77     0(0.00%) |   1384      19    3897    860 |    1.28        0.00
+GET      PC13 GET /catalogo/categories                                                     79     0(0.00%) |   1866      21    8521   1500 |    1.31        0.00
+GET      PC14 GET /catalogo/products/{id}                                                  89     0(0.00%) |   1533      24    3927   1100 |    1.48        0.00
+GET      PC15 Flujo POS categorías->filtro->detalle                                       152     0(0.00%) |   1323     106    4608    870 |    2.52        0.00
+GET      SETUP carga ids catálogo                                                         200     0(0.00%) |   3177      17   10090   1900 |    3.32        0.00
+POST     SETUP login inicial                                                              100     0(0.00%) |   9262     749   17488   8900 |    1.66        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                      1449  168(11.59%) |   3113      10   17488   2100 |   24.04        2.79
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     PC01 POST /usuarios/auth/login                                                       4100   4800   6300   6900   7700   8500   8900  17000  17000  17000  17000     62
+POST     PC02 POST /usuarios/auth/login (inválido -> 401)                                     4200   5500   5600   6100   8900   8900  15000  15000  15000  15000  15000     41
+POST     PC03 POST /usuarios/auth/register                                                    4000   5300   5400   6000   6700   7000   8800   8800   8800   8800   8800     23
+POST     PC04 POST /usuarios/auth/verify                                                      4000   5900   6200   6500   7600   8100   8800   8900   8900   8900   8900     83
+GET      PC05 GET /usuarios/users                                                             3600   5600   6200   6500   8200   8800   8900  13000  13000  13000  13000     86
+GET      PC06 GET /usuarios/auth/me                                                           3300   4400   5900   6700   8200   8500   8900   8900   8900   8900   8900     61
+GET      PC07 GET /usuarios/roles                                                             3600   5300   6100   6200   6700   7700  13000  13000  13000  13000  13000     36
+GET      PC08 GET /usuarios/users sin JWT (-> 401)                                            1000   1700   2100   3100   3600   3900   3900   4000   4000   4000   4000     53
+GET      PC09 GET /catalogo/products                                                          1300   1800   2500   3100   3700   4000   5900   6300   6300   6300   6300     99
+GET      PC10 GET /catalogo/products?q=                                                       1100   1900   2500   3100   3500   3900   5000   6300   9000   9000   9000    114
+GET      PC11 GET /catalogo/products?id_categoria=                                            1100   2100   2500   3100   3600   3900   4600  10000  10000  10000  10000     94
+GET      PC12 GET /catalogo/products?q=&id_categoria=&activo=                                  860   1600   2000   2100   3400   3800   3900   3900   3900   3900   3900     77
+GET      PC13 GET /catalogo/categories                                                        1500   2600   3000   3500   3900   4500   6300   8500   8500   8500   8500     79
+GET      PC14 GET /catalogo/products/{id}                                                     1100   1700   2300   3000   3800   3900   3900   3900   3900   3900   3900     89
+GET      PC15 Flujo POS categorías->filtro->detalle                                            870   1400   1900   2000   3100   3900   4400   4600   4600   4600   4600    152
+GET      SETUP carga ids catálogo                                                             1900   3900   4800   6300   7800   9000  10000  10000  10000  10000  10000    200
+POST     SETUP login inicial                                                                  9500  12000  13000  14000  16000  17000  17000  17000  17000  17000  17000    100
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                           2100   3400   3900   4800   7000   8900  13000  16000  17000  17000  17000   1449
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+21                 GET PC06 GET /usuarios/auth/me: esperado 200, recibido 503                                          
+39                 GET PC05 GET /usuarios/users: esperado 200, recibido 503                                            
+13                 GET PC07 GET /usuarios/roles: esperado 200, recibido 503                                            
+39                 POST PC04 POST /usuarios/auth/verify: esperado 200, recibido 503                                    
+16                 POST PC02 POST /usuarios/auth/login (inválido -> 401): esperado 401, recibido 503                   
+25                 POST PC01 POST /usuarios/auth/login: esperado 200, recibido 503                                     
+15                 POST PC03 POST /usuarios/auth/register: esperado 201, recibido 503                                  
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+

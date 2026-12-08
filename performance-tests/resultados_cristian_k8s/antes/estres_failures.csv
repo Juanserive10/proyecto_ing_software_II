@@ -1,0 +1,30 @@
+Method,Name,Error,Occurrences
+GET,PC14 GET /catalogo/products/{id},"CatchResponseError('esperado 200, recibido 503')",366
+GET,PC15 Flujo POS categorías->filtro->detalle,"CatchResponseError('esperado 200, recibido 401')",24
+GET,PC07 GET /usuarios/roles,"CatchResponseError('esperado 200, recibido 503')",184
+GET,SETUP carga ids catálogo,HTTPError('401 Client Error: Unauthorized for url: SETUP carga ids catálogo'),1
+GET,PC06 GET /usuarios/auth/me,"CatchResponseError('esperado 200, recibido 401')",26
+GET,PC05 GET /usuarios/users,"CatchResponseError('esperado 200, recibido 401')",45
+GET,PC12 GET /catalogo/products?q=&id_categoria=&activo=,"CatchResponseError('esperado 200, recibido 503')",246
+POST,PC04 POST /usuarios/auth/verify,"CatchResponseError('esperado 200, recibido 401')",27
+GET,PC05 GET /usuarios/users,"CatchResponseError('esperado 200, recibido 503')",375
+POST,PC01 POST /usuarios/auth/login,"CatchResponseError('esperado 200, recibido 503')",277
+GET,PC13 GET /catalogo/categories,"CatchResponseError('esperado 200, recibido 401')",42
+GET,PC11 GET /catalogo/products?id_categoria=,"CatchResponseError('esperado 200, recibido 503')",385
+GET,PC06 GET /usuarios/auth/me,"CatchResponseError('esperado 200, recibido 503')",275
+GET,PC07 GET /usuarios/roles,"CatchResponseError('esperado 200, recibido 401')",19
+GET,SETUP carga ids catálogo,HTTPError('503 Server Error: Service Temporarily Unavailable for url: SETUP carga ids catálogo'),373
+POST,SETUP login inicial,CatchResponseError('login inicial falló: 503'),118
+POST,PC02 POST /usuarios/auth/login (inválido -> 401),"CatchResponseError('esperado 401, recibido 503')",205
+GET,PC11 GET /catalogo/products?id_categoria=,"CatchResponseError('esperado 200, recibido 401')",31
+GET,PC13 GET /catalogo/categories,"CatchResponseError('esperado 200, recibido 503')",373
+GET,PC10 GET /catalogo/products?q=,"CatchResponseError('esperado 200, recibido 401')",51
+POST,PC04 POST /usuarios/auth/verify,"CatchResponseError('esperado 200, recibido 503')",370
+GET,PC09 GET /catalogo/products,"CatchResponseError('esperado 200, recibido 401')",61
+GET,PC15 Flujo POS categorías->filtro->detalle,"CatchResponseError('esperado 200, recibido 503')",196
+GET,PC08 GET /usuarios/users sin JWT (-> 401),"CatchResponseError('esperado 401, recibido 503')",165
+POST,PC03 POST /usuarios/auth/register,"CatchResponseError('esperado 201, recibido 503')",96
+GET,PC09 GET /catalogo/products,"CatchResponseError('esperado 200, recibido 503')",556
+GET,PC14 GET /catalogo/products/{id},"CatchResponseError('esperado 200, recibido 401')",43
+GET,PC10 GET /catalogo/products?q=,"CatchResponseError('esperado 200, recibido 503')",442
+GET,PC12 GET /catalogo/products?q=&id_categoria=&activo=,"CatchResponseError('esperado 200, recibido 401')",26
