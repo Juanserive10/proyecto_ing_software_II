@@ -1,0 +1,17 @@
+# Volumen persistente aprovisionado manualmente (hostPath en el nodo de minikube).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-mysql-usuarios
+  labels:
+    app: mysql-usuarios
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: /data/andina/mysql-usuarios
+    type: DirectoryOrCreate
