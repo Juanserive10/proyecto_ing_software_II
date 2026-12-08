@@ -1,0 +1,27 @@
+# catalogo-service: acceso desde el Gateway y desde ventas/reportes.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: catalogo-service
+  namespace: andina-inventory
+spec:
+  podSelector:
+    matchLabels:
+      app: catalogo-service
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: api-gateway
+        # ventas y reportes consultan precios y productos (comunicación interna REST)
+        - podSelector:
+            matchLabels:
+              app: ventas-service
+        - podSelector:
+            matchLabels:
+              app: reportes-service
+      ports:
+        - protocol: TCP
+          port: 5002

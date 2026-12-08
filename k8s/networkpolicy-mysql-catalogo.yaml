@@ -1,0 +1,20 @@
+# db_catalogo solo es accesible por catalogo-service (base de datos por servicio).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mysql-catalogo
+  namespace: andina-inventory
+spec:
+  podSelector:
+    matchLabels:
+      app: mysql-catalogo
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: catalogo-service
+      ports:
+        - protocol: TCP
+          port: 3306
