@@ -24,6 +24,9 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
     "DATABASE_URL", "sqlite:///usuarios.db"
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+# Verifica cada conexión antes de usarla y la renueva periódicamente: si MySQL se
+# reinicia (p. ej. un pod recreado en Kubernetes) no se reutilizan conexiones muertas.
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 280}
 app.config["JWT_SECRET"] = os.getenv("JWT_SECRET", "andina-jwt-super-secret-2026")
 app.config["JWT_EXP_HOURS"] = int(os.getenv("JWT_EXP_HOURS", "12"))
 app.config["SWAGGER"] = {
@@ -222,9 +225,30 @@ def seed_data():
         db.session.commit()
 
 
+def init_db(intentos=5):
+    """Crea tablas y datos semilla de forma idempotente.
+
+    Con varias réplicas (Kubernetes) o varios workers de gunicorn, dos procesos
+    pueden sembrar a la vez: el perdedor recibe IntegrityError/OperationalError,
+    hace rollback y reintenta; en el reintento los datos ya existen y se omiten.
+    """
+    from sqlalchemy.exc import IntegrityError, OperationalError
+
+    for intento in range(1, intentos + 1):
+        try:
+            db.create_all()
+            seed_data()
+            return
+        except (IntegrityError, OperationalError) as exc:
+            db.session.rollback()
+            if intento == intentos:
+                raise
+            logging.getLogger(__name__).warning("init_db intento %s falló (%s); reintentando", intento, exc.__class__.__name__)
+            time.sleep(1 + intento)
+
+
 with app.app_context():
-    db.create_all()
-    seed_data()
+    init_db()
 
 
 # ==================== ENDPOINTS ====================

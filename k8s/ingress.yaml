@@ -1,0 +1,29 @@
+# Única entrada externa al clúster: /api -> API Gateway, / -> Frontend.
+# La regla sin host responde por la IP de minikube y por http://andina.local.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: andina-ingress
+  namespace: andina-inventory
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "20m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: api-gateway
+                port:
+                  number: 8000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

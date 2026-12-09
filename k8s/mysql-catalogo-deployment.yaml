@@ -1,0 +1,56 @@
+# Base de datos independiente de catalogo-service (RNF02).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-catalogo
+  namespace: andina-inventory
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate   # un único pod escribe sobre el volumen ReadWriteOnce
+  selector:
+    matchLabels:
+      app: mysql-catalogo
+  template:
+    metadata:
+      labels:
+        app: mysql-catalogo
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: andina-secrets
+                  key: MYSQL_ROOT_PASSWORD
+            - name: MYSQL_DATABASE
+              value: db_catalogo
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -p$MYSQL_ROOT_PASSWORD"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 3306
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+          volumeMounts:
+            - name: datos
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: datos
+          persistentVolumeClaim:
+            claimName: pvc-mysql-catalogo

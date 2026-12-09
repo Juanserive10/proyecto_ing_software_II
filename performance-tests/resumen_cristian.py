@@ -1,14 +1,17 @@
 """Genera RESULTADOS_CRISTIAN.md a partir de los CSV de Locust (solo librería estándar).
 
-Uso: python3 performance-tests/resumen_cristian.py
+Uso: python3 performance-tests/resumen_cristian.py [carpeta_resultados] [archivo_salida.md]
+     (por defecto resultados_cristian y RESULTADOS_CRISTIAN.md, relativos a performance-tests/)
 """
 import csv
+import sys
 from datetime import datetime
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-RESULTS = BASE / "resultados_cristian"
-OUTPUT = BASE / "RESULTADOS_CRISTIAN.md"
+RESULTS_NAME = sys.argv[1] if len(sys.argv) > 1 else "resultados_cristian"
+RESULTS = BASE / RESULTS_NAME
+OUTPUT = BASE / (sys.argv[2] if len(sys.argv) > 2 else "RESULTADOS_CRISTIAN.md")
 SCENARIOS = [
     ("normal", "Carga normal — 30 usuarios, 60 s"),
     ("pico", "Carga pico — 100 usuarios, 60 s"),
@@ -76,7 +79,7 @@ def main():
             "",
             f"## {title}",
             "",
-            f"Reporte interactivo: [`resultados_cristian/{scenario}.html`](resultados_cristian/{scenario}.html)",
+            f"Reporte interactivo: [`{RESULTS_NAME}/{scenario}.html`]({RESULTS_NAME}/{scenario}.html)",
             "",
             "| Prueba | Peticiones | Errores | Media | P50 | P95 | P99 | Máx | req/s | RNF06 |",
             "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |",

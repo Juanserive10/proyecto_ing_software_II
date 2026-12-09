@@ -77,3 +77,36 @@ Tablas completas en [`RESULTADOS_CRISTIAN.md`](RESULTADOS_CRISTIAN.md) (actualiz
 - Escalar `usuarios-service` horizontalmente o usar workers asíncronos/híbridos si los logins simultáneos superan los 250 usuarios en ráfaga.
 - Mantener `JWT_VERIFY_MODE=local` en el Gateway para no añadir carga a `usuarios-service` en cada consulta.
 - Servir el Gateway con un runtime persistente (Laravel Octane / FrankenPHP) o ajustar `pm.max_children` si aumenta la concurrencia de otros servicios.
+
+## Entrega 4: resultados finales en Kubernetes y comparativa antes/después (08-dic-2026)
+
+Las mismas 15 pruebas se ejecutaron contra el clúster de Kubernetes (minikube, perfil `andina`, 4 CPU / 7 GB, Calico). Entraron **por el Ingress** (`http://<ip-minikube>/api/...`) → API Gateway → usuarios/catálogo. Locust corrió en el mismo equipo.
+
+| Configuración | Réplicas (gateway / usuarios / catálogo) | HPA | gunicorn | Sondas de salud |
+| :--- | :--- | :---: | :--- | :--- |
+| **Antes** (línea base) | 1 / 1 / 1 | No | 4 y 2 workers síncronos | Tiempo límite por defecto (1 s) |
+| **Después** (optimizada, la de `k8s/`) | 2→6 / 2→5 / 2→5 | Sí, 70 % de CPU | + `--threads 4` por worker | readiness 3 s, liveness 5 s × 6 intentos |
+
+Tablas completas en [`COMPARATIVA_K8S_CRISTIAN.md`](COMPARATIVA_K8S_CRISTIAN.md), [`RESULTADOS_K8S_ANTES_CRISTIAN.md`](RESULTADOS_K8S_ANTES_CRISTIAN.md) y [`RESULTADOS_K8S_DESPUES_CRISTIAN.md`](RESULTADOS_K8S_DESPUES_CRISTIAN.md). La evidencia (CSV, HTML, logs y la traza del HPA en `despues/hpa_escalado.log`) está en `resultados_cristian_k8s/`.
+
+| Escenario | Errores antes → después | req/s antes → después | P95 antes → después |
+| :--- | :--- | :--- | :--- |
+| Carga normal (30 u) | 0 % → 0 % | 28,2 → 31,2 | 920 ms → **120 ms** |
+| Carga pico (100 u) | 14,7 % → **0 %** | 24,0 → 46,9 | 8,9 s → 6,6 s |
+| Estrés (50→300 u) | 74,8 % → **0 %** | 61,5 → **115,2** | 8,6 s → 2,9 s |
+| Spike (20→250→20 u) | 77,0 % → **0 %** | 12,5 → 46,3 | 21 s → 8,3 s |
+
+**Hallazgos**
+
+1. **La causa de los errores de la línea base fue de disponibilidad, no de código.** Con una sola réplica saturada, `/health` no respondía en 1 s: Kubernetes sacaba el pod del Service (readiness) y luego lo reiniciaba (liveness). Durante esos segundos el Ingress respondía **503 Service Temporarily Unavailable** a todo. En la línea base el gateway se reinició 1 vez y usuarios-service 2.
+2. **Ajustar las sondas y tener varias réplicas eliminó los errores**: 0 de unas 22 000 peticiones fallaron en la configuración optimizada y ningún pod se reinició.
+3. **El HPA escaló durante la carga** (traza en `hpa_escalado.log`): el gateway pasó de 2 a 6 réplicas, usuarios-service de 2 a 5 y catálogo de 2 a 3. El throughput en estrés casi se duplicó (×1,87).
+4. **La mediana (P50) "empeora" en estrés y spike solo en apariencia.** En la línea base el 72–77 % de las respuestas eran 503 inmediatos del Ingress (1–10 ms), que bajaban la mediana. En la versión optimizada todas las peticiones se atienden de verdad.
+5. **Por prueba, el catálogo cumple RNF06 incluso en estrés** (P95 entre 0,98 y 1,4 s en PC09–PC15). Login y registro (PC01–PC03) siguen en unos 6 s de P95 bajo estrés, porque el hash de contraseñas consume CPU y el nodo solo tiene 4 núcleos compartidos por todos los pods.
+6. **El P95 del pico y del spike sigue por encima de 2 s**, por el tiempo de reacción del HPA: tarda entre 30 y 60 s en medir la CPU y arrancar pods nuevos, y el pico llega antes. En el estrés por escalones, donde la carga sube gradualmente, el P95 baja a 2,9 s.
+
+**Siguientes optimizaciones posibles**
+
+- Un `minReplicas` mayor en horario de ventas (pre-escalado), o escalar con métricas de peticiones por segundo en lugar de CPU.
+- Un nodo con más CPU, o separar usuarios-service a su propio nodo: el hash de contraseñas es el límite.
+- Tokens de mayor duración o refresh tokens, para reducir la frecuencia de login.
