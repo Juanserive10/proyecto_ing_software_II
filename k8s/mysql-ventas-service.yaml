@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-ventas
+  namespace: andina-inventory
+spec:
+  type: ClusterIP
+  selector:
+    app: mysql-ventas
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: 3306
+      protocol: TCP

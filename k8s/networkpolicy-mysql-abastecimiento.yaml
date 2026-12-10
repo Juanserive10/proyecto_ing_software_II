@@ -1,0 +1,20 @@
+# db_abastecimiento solo es accesible por abastecimiento-service (base de datos por servicio).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mysql-abastecimiento
+  namespace: andina-inventory
+spec:
+  podSelector:
+    matchLabels:
+      app: mysql-abastecimiento
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: abastecimiento-service
+      ports:
+        - protocol: TCP
+          port: 3306

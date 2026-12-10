@@ -12,6 +12,10 @@ data:
   ABASTECIMIENTO_SERVICE_URL: "http://abastecimiento-service:5004"
   VENTAS_SERVICE_URL: "http://ventas-service:5005"
   REPORTES_SERVICE_URL: "http://reportes-service:5006"
+  # URLs internas para comunicación síncrona entre microservicios
+  INVENTARIO_URL: "http://inventario-service:5003"
+  CATALOGO_URL: "http://catalogo-service:5002"
+  VENTAS_URL: "http://ventas-service:5005"
   # API Gateway (Laravel)
   APP_ENV: "production"
   APP_DEBUG: "false"
