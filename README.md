@@ -2,7 +2,7 @@
 
 Arquitectura de **6 microservicios independientes** con persistencia aislada por servicio (MySQL 8), mensajería asíncrona (RabbitMQ), **API Gateway propio en Laravel 13**, control de acceso JWT/RBAC, contenerización con Docker Compose, pruebas end-to-end, pruebas de rendimiento en Locust y frontend web en React.
 
-> **Alcance Entrega 3:** Despliegue completo contenerizado mediante Docker Compose y acceso centralizado por API Gateway. La orquestación con Kubernetes (`RNF04` / `RNF05`) queda fuera de esta entrega.
+> **Alcance Entrega 4:** Despliegue completo en **Kubernetes** (`k8s/`, Minikube + Calico + Ingress NGINX + HPA + PV/PVC, `RNF04` / `RNF05`), además de Docker Compose para desarrollo local y documentación técnica en [`Documentacion_Tecnica_Andina.docx`](Documentacion_Tecnica_Andina.docx).
 
 ## 1. Arquitectura de Microservicios
 
@@ -71,13 +71,23 @@ Código en [`api-gateway/`](api-gateway). Toda petición externa entra por `http
   ```bash
   python3 scripts/test_e2e_flows.py
   ```
-- **15 pruebas de rendimiento de Juan (Inventario, Abastecimiento, Ventas y Reportes vía Gateway, `RNF11`):** ver [performance-tests/PLAN_PRUEBAS_RENDIMIENTO.md](performance-tests/PLAN_PRUEBAS_RENDIMIENTO.md) y [performance-tests/RESULTADOS_JUAN.md](performance-tests/RESULTADOS_JUAN.md)
+- **15 pruebas de rendimiento de Juan (Inventario, Abastecimiento, Ventas y Reportes vía Gateway, `RNF11`):** ver [performance-tests/PLAN_PRUEBAS_RENDIMIENTO.md](performance-tests/PLAN_PRUEBAS_RENDIMIENTO.md), [performance-tests/RESULTADOS_JUAN.md](performance-tests/RESULTADOS_JUAN.md) y en Kubernetes [performance-tests/COMPARATIVA_K8S_JUAN.md](performance-tests/COMPARATIVA_K8S_JUAN.md)
   ```bash
   ./performance-tests/run_juan.sh            # normal, pico, estres
   python3 performance-tests/resumen_juan.py  # regenera RESULTADOS_JUAN.md
   ```
-- **15 pruebas de rendimiento de Cristian (Usuarios y Catálogo vía Gateway, `RNF11`):** ver [performance-tests/PLAN_PRUEBAS_RENDIMIENTO_CRISTIAN.md](performance-tests/PLAN_PRUEBAS_RENDIMIENTO_CRISTIAN.md) y [performance-tests/RESULTADOS_CRISTIAN.md](performance-tests/RESULTADOS_CRISTIAN.md)
+- **15 pruebas de rendimiento de Cristian (Usuarios y Catálogo vía Gateway, `RNF11`):** ver [performance-tests/PLAN_PRUEBAS_RENDIMIENTO_CRISTIAN.md](performance-tests/PLAN_PRUEBAS_RENDIMIENTO_CRISTIAN.md), [performance-tests/RESULTADOS_CRISTIAN.md](performance-tests/RESULTADOS_CRISTIAN.md) y en Kubernetes [performance-tests/COMPARATIVA_K8S_CRISTIAN.md](performance-tests/COMPARATIVA_K8S_CRISTIAN.md)
   ```bash
   ./performance-tests/run_cristian.sh            # normal, pico, estres, spike, resistencia
   python3 performance-tests/resumen_cristian.py  # regenera RESULTADOS_CRISTIAN.md
   ```
+
+## 5. Despliegue completo en Kubernetes (Minikube + Calico, Entrega 4)
+
+```bash
+minikube start -p andina --driver=docker --cni=calico --cpus=4 --memory=7g \
+  --addons=ingress,metrics-server
+./k8s/desplegar.sh andina
+```
+- **Entrada única (Ingress NGINX):** `http://$(minikube -p andina ip)/` (frontend React) y `http://$(minikube -p andina ip)/api/...` (API Gateway).
+- **Manifiestos:** carpeta [`k8s/`](k8s) con los 6 microservicios, sus 6 MySQL con PV/PVC (`Retain`), RabbitMQ con PVC, `NetworkPolicy` por componente (Calico) y `HorizontalPodAutoscaler` en `api-gateway`, `usuarios-service`, `catalogo-service`, `inventario-service` y `ventas-service`.
