@@ -1,0 +1,17 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,PR10 POST /abastecimiento/purchase-orders,"CatchResponseError('esperado (201,), recibido 401')",2,2026-12-09T23:58:27Z,2026-12-09T23:58:46Z
+GET,PR02 GET /inventario/inventory/stock?id_bodega,"CatchResponseError('esperado (200,), recibido 401')",10,2026-12-09T23:58:22Z,2026-12-09T23:58:50Z
+GET,PR14 GET /reportes/alerts,"CatchResponseError('esperado (200,), recibido 401')",8,2026-12-09T23:58:26Z,2026-12-09T23:58:49Z
+GET,PR01 GET /inventario/inventory/stock,"CatchResponseError('esperado (200,), recibido 401')",17,2026-12-09T23:58:20Z,2026-12-09T23:58:50Z
+POST,PR07 POST /inventario/inventory/transfers,"CatchResponseError('esperado (201, 409), recibido 401')",2,2026-12-09T23:58:33Z,2026-12-09T23:58:47Z
+GET,PR13 GET /reportes/reports/dashboard,"CatchResponseError('esperado (200,), recibido 401')",15,2026-12-09T23:58:22Z,2026-12-09T23:58:51Z
+GET,PR11 GET /ventas/sales,"CatchResponseError('esperado (200,), recibido 401')",11,2026-12-09T23:58:20Z,2026-12-09T23:58:51Z
+GET,PR09 GET /abastecimiento/purchase-orders,"CatchResponseError('esperado (200,), recibido 401')",10,2026-12-09T23:58:20Z,2026-12-09T23:58:47Z
+GET,PR15 GET /reportes/reports/inventory,"CatchResponseError('esperado (200,), recibido 401')",12,2026-12-09T23:58:24Z,2026-12-09T23:58:49Z
+GET,PR05 GET /inventario/warehouses,"CatchResponseError('esperado (200,), recibido 401')",5,2026-12-09T23:58:25Z,2026-12-09T23:58:50Z
+POST,PR06 POST /inventario/inventory/movements (ENTRADA),"CatchResponseError('esperado (201,), recibido 401')",5,2026-12-09T23:58:20Z,2026-12-09T23:58:49Z
+GET,PR08 GET /abastecimiento/suppliers,"CatchResponseError('esperado (200,), recibido 401')",7,2026-12-09T23:58:20Z,2026-12-09T23:58:46Z
+GET,PR03 GET /inventario/inventory/stock?id_producto,"CatchResponseError('esperado (200,), recibido 401')",10,2026-12-09T23:58:22Z,2026-12-09T23:58:46Z
+POST,SETUP login inicial,CatchResponseError('Login inicial falló: 503'),9,2026-12-09T23:58:16Z,2026-12-09T23:58:22Z
+GET,PR04 GET /inventario/inventory/movements,"CatchResponseError('esperado (200,), recibido 401')",12,2026-12-09T23:58:20Z,2026-12-09T23:58:51Z
+POST,PR12 POST /ventas/sales (Ventas -> Inventario),"CatchResponseError('esperado (201, 409), recibido 401')",6,2026-12-09T23:58:24Z,2026-12-09T23:58:42Z

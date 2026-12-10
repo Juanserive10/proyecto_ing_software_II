@@ -13,6 +13,7 @@ from fastapi import FastAPI, Depends, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, Column, Integer, String, Numeric, DateTime, ForeignKey
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import sessionmaker, declarative_base, relationship, selectinload, Session
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [ventas-service] %(levelname)s: %(message)s")
@@ -25,7 +26,8 @@ RABBITMQ_URL = os.getenv("RABBITMQ_URL", "")
 EXCHANGE_NAME = os.getenv("RABBITMQ_EXCHANGE", "andina.events")
 
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
-engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_size=20, max_overflow=30, connect_args=connect_args)
+pool_kwargs = {} if DATABASE_URL.startswith("sqlite") else {"pool_recycle": 280, "pool_size": 20, "max_overflow": 30}
+engine = create_engine(DATABASE_URL, pool_pre_ping=True, connect_args=connect_args, **pool_kwargs)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 http_client = httpx.Client(timeout=8.0, limits=httpx.Limits(max_connections=100, max_keepalive_connections=20))
@@ -133,7 +135,20 @@ def get_db():
         db.close()
 
 
-Base.metadata.create_all(bind=engine)
+def init_db(intentos=5):
+    """Crea tablas de forma resiliente ante arranque concurrente en Kubernetes."""
+    for intento in range(1, intentos + 1):
+        try:
+            Base.metadata.create_all(bind=engine)
+            return
+        except OperationalError as exc:
+            if intento == intentos:
+                raise
+            logger.warning("init_db intento %s falló (%s); reintentando", intento, exc.__class__.__name__)
+            time.sleep(1 + intento)
+
+
+init_db()
 
 
 def iso_utc(dt: Optional[datetime]) -> Optional[str]:

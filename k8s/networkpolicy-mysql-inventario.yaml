@@ -1,0 +1,20 @@
+# db_inventario solo es accesible por inventario-service (base de datos por servicio).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mysql-inventario
+  namespace: andina-inventory
+spec:
+  podSelector:
+    matchLabels:
+      app: mysql-inventario
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: inventario-service
+      ports:
+        - protocol: TCP
+          port: 3306

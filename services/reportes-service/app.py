@@ -14,6 +14,7 @@ from fastapi import FastAPI, Depends, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, Column, Integer, String, Boolean, Numeric, Date, DateTime, ForeignKey
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import sessionmaker, declarative_base, relationship, Session
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [reportes-service] %(levelname)s: %(message)s")
@@ -28,7 +29,8 @@ CATALOGO_URL = os.getenv("CATALOGO_URL", "http://catalogo-service:5002").rstrip(
 VENTAS_URL = os.getenv("VENTAS_URL", "http://ventas-service:5005").rstrip("/")
 
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
-engine = create_engine(DATABASE_URL, pool_pre_ping=True, connect_args=connect_args)
+pool_kwargs = {} if DATABASE_URL.startswith("sqlite") else {"pool_recycle": 280}
+engine = create_engine(DATABASE_URL, pool_pre_ping=True, connect_args=connect_args, **pool_kwargs)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
@@ -326,12 +328,28 @@ def seed_data():
             ]
             db.add_all(umbrales)
             db.commit()
+    except Exception:
+        db.rollback()
+        raise
     finally:
         db.close()
 
 
-Base.metadata.create_all(bind=engine)
-seed_data()
+def init_db(intentos=5):
+    """Crea tablas y datos semilla de forma idempotente ante arranque concurrente."""
+    for intento in range(1, intentos + 1):
+        try:
+            Base.metadata.create_all(bind=engine)
+            seed_data()
+            return
+        except (IntegrityError, OperationalError) as exc:
+            if intento == intentos:
+                raise
+            logger.warning("init_db intento %s falló (%s); reintentando", intento, exc.__class__.__name__)
+            time.sleep(1 + intento)
+
+
+init_db()
 
 if RABBITMQ_URL:
     t = threading.Thread(target=rabbitmq_consumer_loop, daemon=True)
