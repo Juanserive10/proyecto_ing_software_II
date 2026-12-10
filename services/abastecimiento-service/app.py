@@ -37,6 +37,7 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
     "DATABASE_URL", "sqlite:///abastecimiento.db"
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 280}
 app.config["INVENTARIO_URL"] = os.getenv("INVENTARIO_URL", "http://inventario-service:5003")
 app.config["SWAGGER"] = {
     "title": "Distribuidora Andina - Abastecimiento API",
@@ -221,9 +222,25 @@ def seed_data():
         db.session.commit()
 
 
+def init_db(intentos=5):
+    """Crea tablas y datos semilla de forma idempotente ante múltiples réplicas o workers."""
+    from sqlalchemy.exc import IntegrityError, OperationalError
+
+    for intento in range(1, intentos + 1):
+        try:
+            db.create_all()
+            seed_data()
+            return
+        except (IntegrityError, OperationalError) as exc:
+            db.session.rollback()
+            if intento == intentos:
+                raise
+            logger.warning("init_db intento %s falló (%s); reintentando", intento, exc.__class__.__name__)
+            time.sleep(1 + intento)
+
+
 with app.app_context():
-    db.create_all()
-    seed_data()
+    init_db()
 
 
 # ==================== ENDPOINTS ====================
