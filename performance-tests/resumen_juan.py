@@ -1,14 +1,19 @@
 """Genera RESULTADOS_JUAN.md a partir de los CSV de Locust (solo librería estándar).
 
-Uso: python3 performance-tests/resumen_juan.py
+Uso: python3 performance-tests/resumen_juan.py [carpeta_resultados] [archivo_salida.md]
+     (por defecto resultados_juan y RESULTADOS_JUAN.md, relativos a performance-tests/)
 """
 import csv
+import os
+import sys
 from datetime import datetime
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-RESULTS = BASE / "resultados_juan"
-OUTPUT = BASE / "RESULTADOS_JUAN.md"
+RESULTS_NAME = sys.argv[1] if len(sys.argv) > 1 else "resultados_juan"
+RESULTS = BASE / RESULTS_NAME
+OUTPUT = BASE / (sys.argv[2] if len(sys.argv) > 2 else "RESULTADOS_JUAN.md")
+GATEWAY_LABEL = os.getenv("GATEWAY_URL", "http://localhost:8000").rstrip("/") + "/api"
 SCENARIOS = [
     ("normal", "Carga normal — 30 usuarios, ramp-up 5 u/s, 60 s"),
     ("pico", "Carga pico — 100 usuarios, ramp-up 15 u/s, 60 s"),
@@ -48,7 +53,7 @@ def main():
     lines = [
         "# Resultados de las 15 pruebas de rendimiento — Juan Sebastián Rivera",
         "",
-        f"_Generado con `resumen_juan.py` el {datetime.now():%Y-%m-%d %H:%M}. Todas las peticiones pasaron por el API Gateway (`http://localhost:8000/api`)._",
+        f"_Generado con `resumen_juan.py` el {datetime.now():%Y-%m-%d %H:%M}. Todas las peticiones pasaron por el API Gateway (`{GATEWAY_LABEL}`)._",
         "",
         f"Criterio: ✅ si P95 < {P95_LIMIT_MS} ms y error < {ERROR_LIMIT:g} % (RNF06). Tiempos en ms.",
         "",
@@ -74,7 +79,7 @@ def main():
             "",
             f"## {title}",
             "",
-            f"Reporte interactivo: [`resultados_juan/{scenario}.html`](resultados_juan/{scenario}.html)",
+            f"Reporte interactivo: [`{RESULTS_NAME}/{scenario}.html`]({RESULTS_NAME}/{scenario}.html)",
             "",
             "| Prueba | Peticiones | Errores | Media | P50 | P95 | P99 | Máx | req/s | RNF06 |",
             "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |",
